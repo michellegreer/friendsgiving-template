@@ -1,20 +1,3 @@
 {
-  "guests": [
-    {
-      "id": "alex-household",
-      "name": "Alex and Sam"
-    },
-    {
-      "id": "jordan-household",
-      "name": "Jordan and Casey"
-    },
-    {
-      "id": "morgan-household",
-      "name": "Morgan and Riley"
-    },
-    {
-      "id": "taylor-household",
-      "name": "Taylor and Jamie"
-    }
-  ]
+  "guests": []
 }
