@@ -1,8 +1,12 @@
 # Friendsgiving Template
 
-A reusable **AI-customizable potluck RSVP app** with Next.js, Supabase and Vercel. This starter uses fictional guest names, dishes and address. It has no historical personal data or credentials.
+A reusable **AI-customizable potluck RSVP app** with Next.js, Supabase and Vercel. This starter uses a "Peanuts" theme and fonts, as well as fictional guest names, dishes and address which you can easily change. 
 
-## Tell your AI assistant what you want
+## Why use it?
+
+Friendsgiving apps cost money, and Google Docs are boring. With this app, you can customize how you'd like the page to look, who you want to come, as well as what you want people to bring (appetizer, side dish, dessert, etc). When your friends RSVP, everyone can see what others are bringing as well as comment on the page. 
+
+## How to get started with your AI coding agent
 
 Connect this GitHub repository to an AI coding agent (ChatGPT, Codex, Claude Code, etc.). Paste:
 
