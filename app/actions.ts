@@ -1,26 +1,21 @@
 "use server";
 import {revalidatePath} from "next/cache";
+import {createHash} from "node:crypto";
 import {db} from "@/lib/supabase";
 import {event} from "@/lib/event";
+import {session,loginSession,logoutSession} from "@/lib/session";
 export type FormState={ok:boolean;error:string};
-export async function submitRsvp(_:FormState,form:FormData):Promise<FormState> {
-  const guestId=String(form.get("guestId")??"");
-  const code=String(form.get("inviteCode")??"").trim();
-  const dishId=String(form.get("dishId")??"");
-  const sizeRaw=String(form.get("partySize")??"");
-  const size=Number(sizeRaw);
-  if(!event.guests.some(g=>g.id===guestId)||!event.dishes.some(d=>d.id===dishId)||
-     !/^\d+$/.test(sizeRaw)||!Number.isSafeInteger(size)||size<1||size>20||
-     !/^[a-f0-9]{64}$/.test(code)) return {ok:false,error:"Check the household, dish, party size and invitation code."};
-  try {
-    const {error}=await db().rpc("submit_rsvp_secure",{
-      p_guest_id:guestId,p_invite_code:code,p_party_size:size,p_dish_id:dishId
-    });
-    if(error) {
-      console.error("RSVP failed",error.code);
-      return {ok:false,error:"Could not save. Check your invite code and dish availability."};
-    }
-  } catch {return {ok:false,error:"RSVP service unavailable."};}
-  revalidatePath("/");
-  return {ok:true,error:""};
+export async function login(_:FormState,form:FormData):Promise<FormState>{
+ const code=String(form.get("code")??"").trim();
+ if(!/^[a-f0-9]{64}$/.test(code))return {ok:false,error:"Check your invitation code."};
+ try{const {data,error}=await db().from("guests").select("id").eq("invite_code_hash",createHash("sha256").update(code).digest("hex")).maybeSingle();
+ if(error||!data)return {ok:false,error:"Check your invitation code."};
+ await loginSession(data.id);revalidatePath("/");return {ok:true,error:""};}catch{return {ok:false,error:"Unable to sign in."};}
+}
+export async function logout(){await logoutSession();revalidatePath("/");}
+export async function submitRsvp(_:FormState,form:FormData):Promise<FormState>{
+ const id=await session(),dish=String(form.get("dishId")??""),raw=String(form.get("partySize")??""),size=Number(raw),extra=String(form.get("extra")??"").trim(),comment=String(form.get("comment")??"").trim();
+ if(!id||!event.guests.some(g=>g.id===id)||!event.dishes.some(d=>d.id===dish)||!/^\d+$/.test(raw)||!Number.isSafeInteger(size)||size<1||size>30||extra.length>200||comment.length>500)return {ok:false,error:"Check your entries or sign in again."};
+ try{const {error}=await db().rpc("save_authenticated_rsvp",{p_guest_id:id,p_party_size:size,p_dish_id:dish,p_extra:extra,p_comment:comment});if(error)return {ok:false,error:"Could not save. Your dish may already be taken."};}catch{return {ok:false,error:"RSVP unavailable."};}
+ revalidatePath("/");return {ok:true,error:""};
 }

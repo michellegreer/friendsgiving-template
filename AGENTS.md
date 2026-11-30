@@ -12,3 +12,5 @@ Read README.md first.
 8. Deploy to Vercel or equivalent. Set bot protection, rate limits and spend alerts before public exposure.
 9. Warn that event address is visible on the deployed page even if GitHub source is private; use hosting access protection for private residential events.
 10. Never modify the original friendsgiving repository or production data.
+
+Use SESSION_SECRET (random 32+ characters) server-side. Keep event data out of client bundles and behind the invite session. Preserve the People coming list, extras and comments. Use a fresh database for this schema.

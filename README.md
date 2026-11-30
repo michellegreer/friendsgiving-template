@@ -70,3 +70,8 @@ This writes `private-invites.json` (individual guest codes) and `private-guests.
 | `event-input.example.json` | Fictional input example |
 
 The original `friendsgiving` repository remains untouched.
+
+
+## Invitation privacy and social RSVPs
+
+Guests enter their unique invite code before seeing the event address, guest list, dishes, extras and comments. The signed session identifies their household; they can update their own RSVP. Set `SESSION_SECRET` in local and hosting environment variables using `openssl rand -hex 32`. Sessions expire after 24 hours; rotating this secret revokes all sessions. Apply the schema in a fresh database, not over existing event data. The bundled illustration is a generic placeholder; replace it with artwork you have rights to distribute. Add rate limiting before launch.
